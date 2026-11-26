@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore & Build (Release)
+        run: dotnet build Tajva.csproj -c Release -r win-x64
+
+      - name: Run Offline Self-Tests (LLM Mock + Mode/Hotkey Parse)
+        shell: pwsh
+        run: |
+          $exe = ".\bin\Release\net8.0-windows\win-x64\Tajva.exe"
+          & $exe --version
+          & $exe --test-llm-mock
+          & $exe --test-mode-hotkey --ci

@@ -1,0 +1,26 @@
+# Build artifacts
+bin/
+obj/
+dist/
+publish/
+release/
+*.zip
+
+# Local NuGet cache
+.nuget/
+
+# Secrets & runtime data (NEVER commit API keys or chat logs)
+config.json
+history.json
+
+# Large Whisper GGML models (downloaded via --download-model)
+models/
+
+# IDE / OS
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
