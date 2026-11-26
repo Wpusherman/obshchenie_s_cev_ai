@@ -20,6 +20,8 @@
   "history_persist_path": "",
   "stt_model_path": "models/ggml-large-v3-turbo-q8_0.bin",
   "stt_language": "ja",
+  "stt_use_gpu": true,
+  "stt_gpu_device": 0,
   "mic_device_index": -1,
   "emotion_enabled": true
 }

@@ -68,6 +68,12 @@ public sealed class AppConfig
     [JsonPropertyName("stt_language")]
     public string SttLanguage { get; set; } = "ja";
 
+    [JsonPropertyName("stt_use_gpu")]
+    public bool SttUseGpu { get; set; } = true;
+
+    [JsonPropertyName("stt_gpu_device")]
+    public int SttGpuDevice { get; set; } = 0;
+
     [JsonPropertyName("mic_device_index")]
     public int MicDeviceIndex { get; set; } = -1;
 
