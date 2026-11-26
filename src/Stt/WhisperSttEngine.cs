@@ -41,26 +41,45 @@ public sealed class WhisperSttEngine : IDisposable
                 modelPath);
         }
 
-        // GPU (Vulkan / CUDA) を優先してロードする
-        RuntimeOptions.RuntimeLibraryOrder =
-        [
-            RuntimeLibrary.Vulkan,
-            RuntimeLibrary.Cuda,
-            RuntimeLibrary.Cpu,
-            RuntimeLibrary.CpuNoAvx
-        ];
+        // stt_use_gpu=true なら GPU (Vulkan / CUDA) を優先し、false なら CPU のみ使用
+        RuntimeOptions.RuntimeLibraryOrder = _config.SttUseGpu
+            ? [
+                RuntimeLibrary.Vulkan,
+                RuntimeLibrary.Cuda,
+                RuntimeLibrary.Cpu,
+                RuntimeLibrary.CpuNoAvx
+              ]
+            : [
+                RuntimeLibrary.Cpu,
+                RuntimeLibrary.CpuNoAvx
+              ];
 
         var sw = Stopwatch.StartNew();
         using var logSub = LogProvider.AddLogger((level, message) =>
         {
             if (message is not null && (level == WhisperLogLevel.Error
-                || (level == WhisperLogLevel.Info && (message.Contains("ggml_vulkan: 0 =", StringComparison.OrdinalIgnoreCase)
+                || (level == WhisperLogLevel.Info && (message.Contains("ggml_vulkan:", StringComparison.OrdinalIgnoreCase)
                     || message.Contains("Vulkan0 total size", StringComparison.OrdinalIgnoreCase)))))
             {
                 Console.WriteLine($"[Whisper] {message.Trim()}");
             }
         });
-        _factory = WhisperFactory.FromPath(modelPath, new WhisperFactoryOptions { UseGpu = true });
+
+        try
+        {
+            _factory = WhisperFactory.FromPath(modelPath, new WhisperFactoryOptions
+            {
+                UseGpu = _config.SttUseGpu,
+                GpuDevice = Math.Max(0, _config.SttGpuDevice)
+            });
+        }
+        catch (Exception ex) when (_config.SttUseGpu)
+        {
+            Console.WriteLine($"[STT] GPU での初期化に失敗したため CPU モードへ自動フォールバックします: {ex.Message}");
+            RuntimeOptions.RuntimeLibraryOrder = [RuntimeLibrary.Cpu, RuntimeLibrary.CpuNoAvx];
+            _factory = WhisperFactory.FromPath(modelPath, new WhisperFactoryOptions { UseGpu = false });
+        }
+
         LoadedRuntime = RuntimeOptions.LoadedLibrary?.ToString() ?? "Default";
 
         var builder = _factory.CreateBuilder()

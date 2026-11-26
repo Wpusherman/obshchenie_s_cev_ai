@@ -40,7 +40,9 @@ GUI のチャット画面やカーソル入力は一切使わず、グローバ�
 
 - **OS**: Windows 10 / 11 (64-bit / x64)
 - **TTS**: **CeVIO AI**（インストール済み・トークボイス導入済みであること）
-- **GPU**: Vulkan 対応 GPU 推奨（NVIDIA / AMD / Intel の最新ドライバで動作。GPU 非対応環境では自動で CPU フォールバック）
+- **GPU**: Vulkan 対応 GPU 推奨（**NVIDIA / AMD / Intel すべて対応**、CUDA Toolkit 不要）。
+  - 既定モデル（`ggml-large-v3-turbo-q8_0.bin`）の VRAM 消費はロード時約 0.9 GB（推論バッファ込みで **約 1.5〜2 GB**）。ゲームと併用する場合は **VRAM 4 GB 以上**を推奨します。
+  - GPU 非搭載／Vulkan 非対応／VRAM 不足環境では自動で CPU 推論にフォールバックします（明示的に CPU を使う場合は `stt_use_gpu: false` を設定してください。CPU 専用環境では `ggml-small` 等の軽量モデル推奨）。
 - **LLM**: OpenAI 互換 `/chat/completions` エンドポイントと API キー（OpenAI / GenSpark LLM Proxy / OpenRouter / ローカル互換サーバー等）
 
 > **Note**: Releases で配布する ZIP は **Self-Contained（自己完結型）** のため、.NET 8 ランタイムの事前インストールは不要です。
@@ -89,6 +91,8 @@ GUI のチャット画面やカーソル入力は一切使わず、グローバ�
 | `history_persist_path` | `""` | 会話履歴を JSON 永続化する場合のパス（空ならメモリのみ） |
 | `stt_model_path` | `"models/ggml-large-v3-turbo-q8_0.bin"` | Whisper GGML モデルファイルのパス |
 | `stt_language` | `"ja"` | Whisper 認識言語 |
+| `stt_use_gpu` | `true` | `true` で Vulkan GPU 優先（失敗時は CPU へ自動フォールバック）。`false` で CPU 固定 |
+| `stt_gpu_device` | `0` | 複数 GPU 環境（ノートPC の内蔵GPU＋外部GPU 等）で使う GPU デバイス番号 |
 | `mic_device_index` | `-1` | 録音デバイス番号（`-1` は既定、`--list-mics` で一覧確認） |
 | `emotion_enabled` | `true` | 返答内容に応じた感情パラメータの簡易自動調整 |
 
@@ -117,6 +121,7 @@ dotnet build -c Release
 
 - **指定キャストが見つからない**: CeVIO AI の UI 言語設定によってキャスト名が英語表記（`Sato Sasara` など）か日本語表記（`さとうささら` など）かが異なります。`Tajva.exe --test-cevio` を実行すると利用可能キャスト一覧が表示されるため、そのまま `config.json` の `cast` に設定してください。
 - **ホットキーが反応しない（管理者権限で動くゲーム上など）**: ゲーム側が管理者権限で起動している場合、Windows の UIPI 制限により通常権限プロセスのフックにキーが届かないことがあります。必要に応じて Tajva も管理者権限のターミナルから起動してください。
+- **GPU で認識が不安定・重い／ノートPC で外部GPUを使いたい**: 起動ログに表示される `ggml_vulkan: 0 = ...` / `1 = ...` を確認し、`config.json` の `stt_gpu_device` に使いたい GPU 番号を指定してください。古い GPU 等で相性問題が出る場合は `"stt_use_gpu": false` で CPU モードへ切り替えられます。
 
 ## ライセンス・利用規約に関する注意
 
