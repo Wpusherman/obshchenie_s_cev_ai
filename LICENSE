@@ -26,8 +26,7 @@ Notice Regarding Third-Party Software and Voice Libraries (CeVIO AI / 音声規�
 
 The MIT License above applies ONLY to the source code of Tajva itself.
 
-When using Tajva with CeVIO AI and any CeVIO AI Talk Voice
-libraries (such as IA, Sato Sasara, OИE, Suzuki Tsudumi, etc.), you MUST also
+When using Tajva with CeVIO AI and any CeVIO AI Talk Voice libraries, you MUST also
 comply with:
   1. The CeVIO AI End User License Agreement (EULA) and Terms of Use.
   2. The terms of use and character/voice usage guidelines set by the rights
